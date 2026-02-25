@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import ModalConfirm from "../components/ModalConfirm";
 
 function Agro() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("fumigacion");
+  
+  // Estados para modales de eliminación
+  const [deleteModal, setDeleteModal] = useState({ show: false, type: "", index: null });
   
   // Estado para Fumigación
   const [fumigaciones, setFumigaciones] = useState([]);
@@ -65,11 +69,14 @@ function Agro() {
   }
 
   function deleteFumigacion(index) {
-    if (confirm("¿Eliminar esta fumigación?")) {
-      const updated = fumigaciones.filter((_, i) => i !== index);
-      setFumigaciones(updated);
-      localStorage.setItem("fumigaciones", JSON.stringify(updated));
-    }
+    setDeleteModal({ show: true, type: "fumigacion", index: index });
+  }
+
+  function confirmDeleteFumigacion() {
+    const updated = fumigaciones.filter((_, i) => i !== deleteModal.index);
+    setFumigaciones(updated);
+    localStorage.setItem("fumigaciones", JSON.stringify(updated));
+    setDeleteModal({ show: false, type: "", index: null });
   }
 
   // Handlers para Abonos
@@ -91,11 +98,14 @@ function Agro() {
   }
 
   function deleteAbono(index) {
-    if (confirm("¿Eliminar este abono?")) {
-      const updated = abonos.filter((_, i) => i !== index);
-      setAbonos(updated);
-      localStorage.setItem("abonos", JSON.stringify(updated));
-    }
+    setDeleteModal({ show: true, type: "abono", index: index });
+  }
+
+  function confirmDeleteAbono() {
+    const updated = abonos.filter((_, i) => i !== deleteModal.index);
+    setAbonos(updated);
+    localStorage.setItem("abonos", JSON.stringify(updated));
+    setDeleteModal({ show: false, type: "", index: null });
   }
 
   // Handlers para Trabajadores
@@ -117,11 +127,31 @@ function Agro() {
   }
 
   function deleteTrabajador(index) {
-    if (confirm("¿Eliminar este trabajador?")) {
-      const updated = trabajadores.filter((_, i) => i !== index);
-      setTrabajadores(updated);
-      localStorage.setItem("trabajadores", JSON.stringify(updated));
-    }
+    setDeleteModal({ show: true, type: "trabajador", index: index });
+  }
+
+  function confirmDeleteTrabajador() {
+    const updated = trabajadores.filter((_, i) => i !== deleteModal.index);
+    setTrabajadores(updated);
+    localStorage.setItem("trabajadores", JSON.stringify(updated));
+    setDeleteModal({ show: false, type: "", index: null });
+  }
+
+  function handleConfirmDelete() {
+    if (deleteModal.type === "fumigacion") confirmDeleteFumigacion();
+    else if (deleteModal.type === "abono") confirmDeleteAbono();
+    else if (deleteModal.type === "trabajador") confirmDeleteTrabajador();
+  }
+
+  function cancelDelete() {
+    setDeleteModal({ show: false, type: "", index: null });
+  }
+
+  function getDeleteMessage() {
+    if (deleteModal.type === "fumigacion") return "¿Está seguro de que desea eliminar esta fumigación?";
+    if (deleteModal.type === "abono") return "¿Está seguro de que desea eliminar este abono?";
+    if (deleteModal.type === "trabajador") return "¿Está seguro de que desea eliminar este trabajador?";
+    return "¿Está seguro de que desea eliminar este elemento?";
   }
 
   return (
@@ -382,6 +412,14 @@ function Agro() {
       <div style={{ marginTop: "20px", padding: "15px", backgroundColor: "#f5f5f5", borderRadius: "8px", textAlign: "center" }}>
         <p style={{ margin: "5px 0" }}><strong>Resumen:</strong> {fumigaciones.length} fumigaciones | {abonos.length} abonos | {trabajadores.length} trabajadores</p>
       </div>
+
+      {deleteModal.show && (
+        <ModalConfirm
+          message={getDeleteMessage()}
+          onConfirm={handleConfirmDelete}
+          onCancel={cancelDelete}
+        />
+      )}
     </div>
   );
 }

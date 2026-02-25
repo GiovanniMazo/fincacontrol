@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import ModalConfirm from "../components/ModalConfirm";
 
 function Animals() {
   const navigate = useNavigate();
   const [animals, setAnimals] = useState([]);
+  const [deleteIndex, setDeleteIndex] = useState(null);
   const [form, setForm] = useState({
     especie: "Ganado",
     nombre: "",
@@ -53,11 +55,18 @@ function Animals() {
   }
 
   function deleteAnimal(index) {
-    if (confirm("¿Eliminar este animal?")) {
-      const updated = animals.filter((_, i) => i !== index);
-      setAnimals(updated);
-      localStorage.setItem("animals", JSON.stringify(updated));
-    }
+    setDeleteIndex(index);
+  }
+
+  function confirmDelete() {
+    const updated = animals.filter((_, i) => i !== deleteIndex);
+    setAnimals(updated);
+    localStorage.setItem("animals", JSON.stringify(updated));
+    setDeleteIndex(null);
+  }
+
+  function cancelDelete() {
+    setDeleteIndex(null);
   }
 
   return (
@@ -189,6 +198,14 @@ function Animals() {
           </div>
         )}
       </div>
+
+      {deleteIndex !== null && (
+        <ModalConfirm
+          message="¿Está seguro de que desea eliminar este animal?"
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+        />
+      )}
     </div>
   );
 }
