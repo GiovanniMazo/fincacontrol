@@ -6,17 +6,32 @@ function ModalConfirm({ message, onConfirm, onCancel }) {
   if (!isOpen) return null;
 
   return (
-    <div style={styles.overlay}>
-      <div style={styles.modal}>
-        <h3 style={{ marginTop: 0 }}>⚠️ Confirmar</h3>
-        <p>{message}</p>
-        <div style={styles.buttons}>
+    <div style={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: "rgba(0,0,0,0.5)",
+      zIndex: 1000
+    }}>
+      <div className="card" style={{ maxWidth: "400px", textAlign: "center", padding: '24px' }}>
+        <div style={{ marginBottom: '16px' }}>
+          <span style={{ fontSize: '48px' }}>⚠️</span>
+        </div>
+        <h3 style={{ margin: '0 0 12px', color: 'var(--text-primary)', fontSize: '18px' }}>Confirmar</h3>
+        <p style={{ margin: '0 0 20px', color: 'var(--text-secondary)' }}>{message}</p>
+        <div style={{ display: "flex", gap: "12px", justifyContent: "center" }}>
           <button 
             onClick={() => {
               setIsOpen(false);
               onCancel && onCancel();
             }}
-            style={{ ...styles.button, backgroundColor: "#95a5a6" }}
+            className="btn btn-outline"
+            style={{ minWidth: '100px' }}
           >
             Cancelar
           </button>
@@ -25,7 +40,8 @@ function ModalConfirm({ message, onConfirm, onCancel }) {
               setIsOpen(false);
               onConfirm();
             }}
-            style={{ ...styles.button, backgroundColor: "#e74c3c" }}
+            className="btn btn-danger"
+            style={{ minWidth: '100px' }}
           >
             Eliminar
           </button>
@@ -34,40 +50,5 @@ function ModalConfirm({ message, onConfirm, onCancel }) {
     </div>
   );
 }
-
-const styles = {
-  overlay: {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-    zIndex: 1000
-  },
-  modal: {
-    backgroundColor: "white",
-    padding: "20px",
-    borderRadius: "8px",
-    maxWidth: "400px",
-    textAlign: "center"
-  },
-  buttons: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "15px",
-    justifyContent: "center"
-  },
-  button: {
-    padding: "10px 20px",
-    border: "none",
-    borderRadius: "5px",
-    color: "white",
-    cursor: "pointer"
-  }
-};
 
 export default ModalConfirm;

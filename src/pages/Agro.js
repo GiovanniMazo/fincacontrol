@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ModalConfirm from "../components/ModalConfirm";
+import { useToastContext } from "../App";
 
 function Agro() {
   const navigate = useNavigate();
+  const { addToast } = useToastContext();
   const [activeTab, setActiveTab] = useState("fumigacion");
   
-  // Estados para modales de eliminación
   const [deleteModal, setDeleteModal] = useState({ show: false, type: "", index: null });
   
   // Estado para Fumigación
@@ -40,7 +41,6 @@ function Agro() {
     observaciones: ""
   });
 
-  // Cargar datos desde localStorage
   useEffect(() => {
     const storedFumigaciones = JSON.parse(localStorage.getItem("fumigaciones")) || [];
     const storedAbonos = JSON.parse(localStorage.getItem("abonos")) || [];
@@ -55,28 +55,29 @@ function Agro() {
     setFormFumigacion({ ...formFumigacion, [e.target.name]: e.target.value });
   }
 
-  function handleSubmitFumigacion(e) {
+function handleSubmitFumigacion(e) {
     e.preventDefault();
     if (!formFumigacion.producto || !formFumigacion.fecha) {
-      alert("Por favor complete el producto y la fecha");
+      addToast("Por favor complete el producto y la fecha", "error");
       return;
     }
     const updated = [...fumigaciones, formFumigacion];
     setFumigaciones(updated);
     localStorage.setItem("fumigaciones", JSON.stringify(updated));
     setFormFumigacion({ producto: "", fecha: "", areaTratada: "", observaciones: "" });
-    alert("Fumigación registrada exitosamente!");
+    addToast("Fumigación registrada correctamente", "success");
   }
 
   function deleteFumigacion(index) {
     setDeleteModal({ show: true, type: "fumigacion", index: index });
   }
 
-  function confirmDeleteFumigacion() {
+function confirmDeleteFumigacion() {
     const updated = fumigaciones.filter((_, i) => i !== deleteModal.index);
     setFumigaciones(updated);
     localStorage.setItem("fumigaciones", JSON.stringify(updated));
     setDeleteModal({ show: false, type: "", index: null });
+    addToast("Fumigación eliminada correctamente", "success");
   }
 
   // Handlers para Abonos
@@ -84,17 +85,17 @@ function Agro() {
     setFormAbono({ ...formAbono, [e.target.name]: e.target.value });
   }
 
-  function handleSubmitAbono(e) {
+function handleSubmitAbono(e) {
     e.preventDefault();
     if (!formAbono.tipo || !formAbono.cantidad) {
-      alert("Por favor complete el tipo y cantidad");
+      addToast("Por favor complete el tipo y cantidad", "error");
       return;
     }
     const updated = [...abonos, formAbono];
     setAbonos(updated);
     localStorage.setItem("abonos", JSON.stringify(updated));
     setFormAbono({ tipo: "", cantidad: "", unidad: "kg", fechaAplicacion: "", area: "", observaciones: "" });
-    alert("Abono registrado exitosamente!");
+    addToast("Abono registrado correctamente", "success");
   }
 
   function deleteAbono(index) {
@@ -113,28 +114,29 @@ function Agro() {
     setFormTrabajador({ ...formTrabajador, [e.target.name]: e.target.value });
   }
 
-  function handleSubmitTrabajador(e) {
+function handleSubmitTrabajador(e) {
     e.preventDefault();
     if (!formTrabajador.nombre || !formTrabajador.cargo) {
-      alert("Por favor complete el nombre y cargo");
+      addToast("Por favor complete el nombre y cargo", "error");
       return;
     }
     const updated = [...trabajadores, formTrabajador];
     setTrabajadores(updated);
     localStorage.setItem("trabajadores", JSON.stringify(updated));
     setFormTrabajador({ nombre: "", cargo: "", salario: "", fechaIngreso: "", telefono: "", observaciones: "" });
-    alert("Trabajador registrado exitosamente!");
+    addToast("Trabajador registrado correctamente", "success");
   }
 
   function deleteTrabajador(index) {
     setDeleteModal({ show: true, type: "trabajador", index: index });
   }
 
-  function confirmDeleteTrabajador() {
+function confirmDeleteTrabajador() {
     const updated = trabajadores.filter((_, i) => i !== deleteModal.index);
     setTrabajadores(updated);
     localStorage.setItem("trabajadores", JSON.stringify(updated));
     setDeleteModal({ show: false, type: "", index: null });
+    addToast("Trabajador eliminado correctamente", "success");
   }
 
   function handleConfirmDelete() {
@@ -155,59 +157,39 @@ function Agro() {
   }
 
   return (
-    <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
-      <h2 style={{ color: "#2c3e50" }}>🌾 Gestión Agro</h2>
+    <div className="container">
+      <div className="page-header">
+        <h2 className="page-title">🌾 Gestión Agro</h2>
+      </div>
       
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <button onClick={() => navigate("/animals")} style={{ padding: "12px 20px", backgroundColor: "#2196F3", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+      <div className="d-flex gap-1 mb-3">
+        <button onClick={() => navigate("/animals")} className="btn btn-secondary btn-nav">
           🐄 Animales
         </button>
-        <button onClick={() => navigate("/medications")} style={{ padding: "12px 20px", backgroundColor: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+        <button onClick={() => navigate("/medications")} className="btn btn-success btn-nav">
           💊 Medicamentos
         </button>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: "flex", gap: "5px", marginBottom: "20px" }}>
+      <div className="tabs">
         <button 
           onClick={() => setActiveTab("fumigacion")}
-          style={{
-            padding: "12px 20px",
-            backgroundColor: activeTab === "fumigacion" ? "#e74c3c" : "#95a5a6",
-            color: "white",
-            border: "none",
-            borderRadius: "5px 5px 0 0",
-            cursor: "pointer",
-            fontWeight: activeTab === "fumigacion" ? "bold" : "normal"
-          }}
+          className={`tab ${activeTab === "fumigacion" ? "active" : ""}`}
+          style={activeTab === "fumigacion" ? { color: 'var(--danger)' } : {}}
         >
           🔥 Fumigación
         </button>
         <button 
           onClick={() => setActiveTab("abonos")}
-          style={{
-            padding: "12px 20px",
-            backgroundColor: activeTab === "abonos" ? "#27ae60" : "#95a5a6",
-            color: "white",
-            border: "none",
-            borderRadius: "5px 5px 0 0",
-            cursor: "pointer",
-            fontWeight: activeTab === "abonos" ? "bold" : "normal"
-          }}
+          className={`tab ${activeTab === "abonos" ? "active" : ""}`}
+          style={activeTab === "abonos" ? { color: 'var(--accent)' } : {}}
         >
           💩 Abonos
         </button>
         <button 
           onClick={() => setActiveTab("trabajadores")}
-          style={{
-            padding: "12px 20px",
-            backgroundColor: activeTab === "trabajadores" ? "#3498db" : "#95a5a6",
-            color: "white",
-            border: "none",
-            borderRadius: "5px 5px 0 0",
-            cursor: "pointer",
-            fontWeight: activeTab === "trabajadores" ? "bold" : "normal"
-          }}
+          className={`tab ${activeTab === "trabajadores" ? "active" : ""}`}
+          style={activeTab === "trabajadores" ? { color: 'var(--secondary)' } : {}}
         >
           👷 Trabajadores
         </button>
@@ -215,49 +197,60 @@ function Agro() {
 
       {/* Sección Fumigación */}
       {activeTab === "fumigacion" && (
-        <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>
-          <h3 style={{ color: "#c0392b" }}>🔥 Registro de Fumigación</h3>
+        <div className="tab-content">
+          <div className="card-header">
+            <h3 className="card-title" style={{ color: 'var(--danger)' }}>🔥 Registro de Fumigación</h3>
+          </div>
           
-          <form onSubmit={handleSubmitFumigacion} style={{ marginBottom: "20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Producto Fumigante:</label>
-                <input name="producto" placeholder="Nombre del producto" value={formFumigacion.producto} onChange={handleChangeFumigacion} style={{ width: "100%", padding: "10px" }}/>
+          <form onSubmit={handleSubmitFumigacion}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Producto Fumigante</label>
+                <input name="producto" placeholder="Nombre del producto" value={formFumigacion.producto} onChange={handleChangeFumigacion} className="form-control"/>
               </div>
-              <div>
-                <label>Fecha:</label>
-                <input type="date" name="fecha" value={formFumigacion.fecha} onChange={handleChangeFumigacion} style={{ width: "100%", padding: "10px" }}/>
-              </div>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Área Tratada (hectáreas):</label>
-                <input name="areaTratada" placeholder="Ej: 5" value={formFumigacion.areaTratada} onChange={handleChangeFumigacion} style={{ width: "100%", padding: "10px" }}/>
-              </div>
-              <div>
-                <label>Observaciones:</label>
-                <input name="observaciones" placeholder="Notas adicionales" value={formFumigacion.observaciones} onChange={handleChangeFumigacion} style={{ width: "100%", padding: "10px" }}/>
+              <div className="form-group">
+                <label className="form-label">Fecha</label>
+                <input type="date" name="fecha" value={formFumigacion.fecha} onChange={handleChangeFumigacion} className="form-control"/>
               </div>
             </div>
-            <button type="submit" style={{ width: "100%", padding: "14px", backgroundColor: "#e74c3c", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Área Tratada (hectáreas)</label>
+                <input name="areaTratada" placeholder="Ej: 5" value={formFumigacion.areaTratada} onChange={handleChangeFumigacion} className="form-control"/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Observaciones</label>
+                <input name="observaciones" placeholder="Notas adicionales" value={formFumigacion.observaciones} onChange={handleChangeFumigacion} className="form-control"/>
+              </div>
+            </div>
+            <button type="submit" className="btn btn-danger" style={{ width: '100%' }}>
               💾 Guardar Fumigación
             </button>
           </form>
 
-          <h4 style={{ color: "#555" }}>📋 Historial de Fumigaciones ({fumigaciones.length})</h4>
+          <h4 className="card-title mt-3">📋 Historial de Fumigaciones ({fumigaciones.length})</h4>
           {fumigaciones.length === 0 ? (
-            <p>No hay fumigaciones registradas</p>
+            <div className="empty-state">
+              <div className="empty-icon">🔥</div>
+              <p className="empty-text">No hay fumigaciones registradas</p>
+            </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "15px" }}>
+            <div className="cards-grid">
               {fumigaciones.map((f, i) => (
-                <div key={i} style={{ padding: "15px", backgroundColor: "#ffebee", borderRadius: "8px", border: "1px solid #ffcdd2" }}>
-                  <strong>🔥 {f.producto}</strong>
-                  <p>📅 Fecha: {f.fecha || "No registrada"}</p>
-                  <p>🌱 Área: {f.areaTratada || "No registrada"} has</p>
-                  <p>📝 Obs: {f.observaciones || "Sin observaciones"}</p>
-                  <button onClick={() => deleteFumigacion(i)} style={{ width: "100%", padding: "8px", backgroundColor: "#c0392b", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
-                    🗑️ Eliminar
-                  </button>
+                <div key={i} className="card-item" style={{ borderLeft: '4px solid var(--danger)' }}>
+                  <div className="card-item-header">
+                    <span className="card-item-title">🔥 {f.producto}</span>
+                  </div>
+                  <div className="card-item-body">
+                    <p>📅 Fecha: {f.fecha || "No registrada"}</p>
+                    <p>🌱 Área: {f.areaTratada || "No registrada"} has</p>
+                    <p>📝 Obs: {f.observaciones || "Sin observaciones"}</p>
+                  </div>
+                  <div className="card-item-footer">
+                    <button onClick={() => deleteFumigacion(i)} className="btn btn-danger btn-sm" style={{ width: '100%' }}>
+                      🗑️ Eliminar
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -267,14 +260,16 @@ function Agro() {
 
       {/* Sección Abonos */}
       {activeTab === "abonos" && (
-        <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>
-          <h3 style={{ color: "#27ae60" }}>💩 Registro de Abonos</h3>
+        <div className="tab-content">
+          <div className="card-header">
+            <h3 className="card-title" style={{ color: 'var(--accent)' }}>💩 Registro de Abonos</h3>
+          </div>
           
-          <form onSubmit={handleSubmitAbono} style={{ marginBottom: "20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Tipo de Abono:</label>
-                <select name="tipo" value={formAbono.tipo} onChange={handleChangeAbono} style={{ width: "100%", padding: "10px" }}>
+          <form onSubmit={handleSubmitAbono}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Tipo de Abono</label>
+                <select name="tipo" value={formAbono.tipo} onChange={handleChangeAbono} className="form-control">
                   <option value="">Seleccionar...</option>
                   <option value="Orgánico">Orgánico (estiércol, compost)</option>
                   <option value="Químico">Químico (NPK)</option>
@@ -283,11 +278,11 @@ function Agro() {
                   <option value="Otro">Otro</option>
                 </select>
               </div>
-              <div>
-                <label>Cantidad:</label>
-                <div style={{ display: "flex", gap: "5px" }}>
-                  <input name="cantidad" placeholder="Cantidad" value={formAbono.cantidad} onChange={handleChangeAbono} style={{ width: "70%", padding: "10px" }}/>
-                  <select name="unidad" value={formAbono.unidad} onChange={handleChangeAbono} style={{ width: "30%", padding: "10px" }}>
+              <div className="form-group">
+                <label className="form-label">Cantidad</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input name="cantidad" placeholder="Cantidad" value={formAbono.cantidad} onChange={handleChangeAbono} className="form-control" style={{ flex: 2 }}/>
+                  <select name="unidad" value={formAbono.unidad} onChange={handleChangeAbono} className="form-control" style={{ flex: 1 }}>
                     <option value="kg">kg</option>
                     <option value="ton">ton</option>
                     <option value="litros">litros</option>
@@ -295,40 +290,49 @@ function Agro() {
                 </div>
               </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Fecha de Aplicación:</label>
-                <input type="date" name="fechaAplicacion" value={formAbono.fechaAplicacion} onChange={handleChangeAbono} style={{ width: "100%", padding: "10px" }}/>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Fecha de Aplicación</label>
+                <input type="date" name="fechaAplicacion" value={formAbono.fechaAplicacion} onChange={handleChangeAbono} className="form-control"/>
               </div>
-              <div>
-                <label>Área Aplicada (hectáreas):</label>
-                <input name="area" placeholder="Ej: 3" value={formAbono.area} onChange={handleChangeAbono} style={{ width: "100%", padding: "10px" }}/>
+              <div className="form-group">
+                <label className="form-label">Área Aplicada (hectáreas)</label>
+                <input name="area" placeholder="Ej: 3" value={formAbono.area} onChange={handleChangeAbono} className="form-control"/>
               </div>
             </div>
-            <div style={{ marginBottom: "15px" }}>
-              <label>Observaciones:</label>
-              <input name="observaciones" placeholder="Notas adicionales" value={formAbono.observaciones} onChange={handleChangeAbono} style={{ width: "100%", padding: "10px" }}/>
+            <div className="form-group">
+              <label className="form-label">Observaciones</label>
+              <input name="observaciones" placeholder="Notas adicionales" value={formAbono.observaciones} onChange={handleChangeAbono} className="form-control"/>
             </div>
-            <button type="submit" style={{ width: "100%", padding: "14px", backgroundColor: "#27ae60", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+            <button type="submit" className="btn btn-success" style={{ width: '100%' }}>
               💾 Guardar Abono
             </button>
           </form>
 
-          <h4 style={{ color: "#555" }}>📋 Historial de Abonos ({abonos.length})</h4>
+          <h4 className="card-title mt-3">📋 Historial de Abonos ({abonos.length})</h4>
           {abonos.length === 0 ? (
-            <p>No hay abonos registrados</p>
+            <div className="empty-state">
+              <div className="empty-icon">💩</div>
+              <p className="empty-text">No hay abonos registrados</p>
+            </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "15px" }}>
+            <div className="cards-grid">
               {abonos.map((a, i) => (
-                <div key={i} style={{ padding: "15px", backgroundColor: "#e8f5e9", borderRadius: "8px", border: "1px solid #c8e6c9" }}>
-                  <strong>💩 {a.tipo}</strong>
-                  <p>⚖️ Cantidad: {a.cantidad} {a.unidad}</p>
-                  <p>📅 Fecha: {a.fechaAplicacion || "No registrada"}</p>
-                  <p>🌱 Área: {a.area || "No registrada"} has</p>
-                  <p>📝 Obs: {a.observaciones || "Sin observaciones"}</p>
-                  <button onClick={() => deleteAbono(i)} style={{ width: "100%", padding: "8px", backgroundColor: "#2e7d32", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
-                    🗑️ Eliminar
-                  </button>
+                <div key={i} className="card-item" style={{ borderLeft: '4px solid var(--accent)' }}>
+                  <div className="card-item-header">
+                    <span className="card-item-title">💩 {a.tipo}</span>
+                  </div>
+                  <div className="card-item-body">
+                    <p>⚖️ Cantidad: {a.cantidad} {a.unidad}</p>
+                    <p>📅 Fecha: {a.fechaAplicacion || "No registrada"}</p>
+                    <p>🌱 Área: {a.area || "No registrada"} has</p>
+                    <p>📝 Obs: {a.observaciones || "Sin observaciones"}</p>
+                  </div>
+                  <div className="card-item-footer">
+                    <button onClick={() => deleteAbono(i)} className="btn btn-sm" style={{ width: '100%', background: 'var(--accent-dark)', color: 'white' }}>
+                      🗑️ Eliminar
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -338,18 +342,20 @@ function Agro() {
 
       {/* Sección Trabajadores */}
       {activeTab === "trabajadores" && (
-        <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>
-          <h3 style={{ color: "#2980b9" }}>👷 Registro de Trabajadores</h3>
+        <div className="tab-content">
+          <div className="card-header">
+            <h3 className="card-title" style={{ color: 'var(--secondary)' }}>👷 Registro de Trabajadores</h3>
+          </div>
           
-          <form onSubmit={handleSubmitTrabajador} style={{ marginBottom: "20px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Nombre:</label>
-                <input name="nombre" placeholder="Nombre completo" value={formTrabajador.nombre} onChange={handleChangeTrabajador} style={{ width: "100%", padding: "10px" }}/>
+          <form onSubmit={handleSubmitTrabajador}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Nombre</label>
+                <input name="nombre" placeholder="Nombre completo" value={formTrabajador.nombre} onChange={handleChangeTrabajador} className="form-control"/>
               </div>
-              <div>
-                <label>Cargo:</label>
-                <select name="cargo" value={formTrabajador.cargo} onChange={handleChangeTrabajador} style={{ width: "100%", padding: "10px" }}>
+              <div className="form-group">
+                <label className="form-label">Cargo</label>
+                <select name="cargo" value={formTrabajador.cargo} onChange={handleChangeTrabajador} className="form-control">
                   <option value="">Seleccionar...</option>
                   <option value="Mayordomo">Mayordomo</option>
                   <option value="Vaquero">Vaquero</option>
@@ -360,47 +366,56 @@ function Agro() {
                 </select>
               </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Salario:</label>
-                <input name="salario" placeholder="Ej: 15000" value={formTrabajador.salario} onChange={handleChangeTrabajador} style={{ width: "100%", padding: "10px" }}/>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Salario</label>
+                <input name="salario" placeholder="Ej: 15000" value={formTrabajador.salario} onChange={handleChangeTrabajador} className="form-control"/>
               </div>
-              <div>
-                <label>Fecha de Ingreso:</label>
-                <input type="date" name="fechaIngreso" value={formTrabajador.fechaIngreso} onChange={handleChangeTrabajador} style={{ width: "100%", padding: "10px" }}/>
-              </div>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-              <div>
-                <label>Teléfono:</label>
-                <input name="telefono" placeholder="Número de teléfono" value={formTrabajador.telefono} onChange={handleChangeTrabajador} style={{ width: "100%", padding: "10px" }}/>
-              </div>
-              <div>
-                <label>Observaciones:</label>
-                <input name="observaciones" placeholder="Notas adicionales" value={formTrabajador.observaciones} onChange={handleChangeTrabajador} style={{ width: "100%", padding: "10px" }}/>
+              <div className="form-group">
+                <label className="form-label">Fecha de Ingreso</label>
+                <input type="date" name="fechaIngreso" value={formTrabajador.fechaIngreso} onChange={handleChangeTrabajador} className="form-control"/>
               </div>
             </div>
-            <button type="submit" style={{ width: "100%", padding: "14px", backgroundColor: "#3498db", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">Teléfono</label>
+                <input name="telefono" placeholder="Número de teléfono" value={formTrabajador.telefono} onChange={handleChangeTrabajador} className="form-control"/>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Observaciones</label>
+                <input name="observaciones" placeholder="Notas adicionales" value={formTrabajador.observaciones} onChange={handleChangeTrabajador} className="form-control"/>
+              </div>
+            </div>
+            <button type="submit" className="btn btn-secondary" style={{ width: '100%' }}>
               💾 Guardar Trabajador
             </button>
           </form>
 
-          <h4 style={{ color: "#555" }}>📋 Lista de Trabajadores ({trabajadores.length})</h4>
+          <h4 className="card-title mt-3">📋 Lista de Trabajadores ({trabajadores.length})</h4>
           {trabajadores.length === 0 ? (
-            <p>No hay trabajadores registrados</p>
+            <div className="empty-state">
+              <div className="empty-icon">👷</div>
+              <p className="empty-text">No hay trabajadores registrados</p>
+            </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "15px" }}>
+            <div className="cards-grid">
               {trabajadores.map((t, i) => (
-                <div key={i} style={{ padding: "15px", backgroundColor: "#e3f2fd", borderRadius: "8px", border: "1px solid #bbdefb" }}>
-                  <strong>👷 {t.nombre}</strong>
-                  <p>💼 Cargo: {t.cargo || "No registrado"}</p>
-                  <p>💰 Salario: {t.salario ? "$" + t.salario : "No registrado"}</p>
-                  <p>📅 Ingreso: {t.fechaIngreso || "No registrada"}</p>
-                  <p>📱 Tel: {t.telefono || "No registrado"}</p>
-                  <p>📝 Obs: {t.observaciones || "Sin observaciones"}</p>
-                  <button onClick={() => deleteTrabajador(i)} style={{ width: "100%", padding: "8px", backgroundColor: "#1976d2", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
-                    🗑️ Eliminar
-                  </button>
+                <div key={i} className="card-item" style={{ borderLeft: '4px solid var(--secondary)' }}>
+                  <div className="card-item-header">
+                    <span className="card-item-title">👷 {t.nombre}</span>
+                  </div>
+                  <div className="card-item-body">
+                    <p>💼 Cargo: {t.cargo || "No registrado"}</p>
+                    <p>💰 Salario: {t.salario ? "$" + t.salario : "No registrado"}</p>
+                    <p>📅 Ingreso: {t.fechaIngreso || "No registrada"}</p>
+                    <p>📱 Tel: {t.telefono || "No registrado"}</p>
+                    <p>📝 Obs: {t.observaciones || "Sin observaciones"}</p>
+                  </div>
+                  <div className="card-item-footer">
+                    <button onClick={() => deleteTrabajador(i)} className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
+                      🗑️ Eliminar
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -409,8 +424,8 @@ function Agro() {
       )}
 
       {/* Resumen */}
-      <div style={{ marginTop: "20px", padding: "15px", backgroundColor: "#f5f5f5", borderRadius: "8px", textAlign: "center" }}>
-        <p style={{ margin: "5px 0" }}><strong>Resumen:</strong> {fumigaciones.length} fumigaciones | {abonos.length} abonos | {trabajadores.length} trabajadores</p>
+      <div className="card mt-3" style={{ textAlign: 'center', background: 'var(--background)' }}>
+        <p style={{ margin: 0, color: 'var(--text-secondary)' }}><strong>Resumen:</strong> {fumigaciones.length} fumigaciones | {abonos.length} abonos | {trabajadores.length} trabajadores</p>
       </div>
 
       {deleteModal.show && (

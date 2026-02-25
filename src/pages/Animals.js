@@ -1,11 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ModalConfirm from "../components/ModalConfirm";
+import { useToastContext } from "../App";
 
 function Animals() {
   const navigate = useNavigate();
+  const { addToast } = useToastContext();
   const [animals, setAnimals] = useState([]);
   const [deleteIndex, setDeleteIndex] = useState(null);
+  const [filter, setFilter] = useState("todos");
+  const [searchTerm, setSearchTerm] = useState("");
   const [form, setForm] = useState({
     especie: "Ganado",
     nombre: "",
@@ -13,8 +17,8 @@ function Animals() {
     sexo: "Hembra",
     fechaNacimiento: "",
     peso: "",
+    estado: "Activo",
     observaciones: "",
-    // Campos de reproducción
     tipoReproduccion: "",
     fechaInseminacion: "",
     fechaParto: ""
@@ -32,7 +36,7 @@ function Animals() {
   function handleSubmit(e) {
     e.preventDefault();
     if (!form.nombre || !form.id) {
-      alert("Por favor complete el nombre y el ID");
+      addToast("Por favor complete el nombre y el ID", "error");
       return;
     }
     const newAnimals = [...animals, form];
@@ -45,13 +49,13 @@ function Animals() {
       sexo: "Hembra",
       fechaNacimiento: "",
       peso: "",
+      estado: "Activo",
       observaciones: "",
-      // Campos de reproducción
       tipoReproduccion: "",
       fechaInseminacion: "",
       fechaParto: ""
     });
-    alert("Animal registrado exitosamente!");
+    addToast("Animal registrado correctamente", "success");
   }
 
   function deleteAnimal(index) {
@@ -63,35 +67,68 @@ function Animals() {
     setAnimals(updated);
     localStorage.setItem("animals", JSON.stringify(updated));
     setDeleteIndex(null);
+    addToast("Animal eliminado correctamente", "success");
   }
 
   function cancelDelete() {
     setDeleteIndex(null);
   }
 
+  const filteredAnimals = animals.filter(a => {
+    const matchesFilter = filter === "todos" || a.estado === filter;
+    const matchesSearch = searchTerm === "" || 
+      (a.nombre && a.nombre.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (a.id && a.id.toLowerCase().includes(searchTerm.toLowerCase()));
+    return matchesFilter && matchesSearch;
+  });
+
+  const getEstadoBadge = (estado) => {
+    switch(estado) {
+      case "Activo": return { bg: "var(--success-light)", color: "var(--success-dark, #1E8449)" };
+      case "Enfermo": return { bg: "var(--danger-light)", color: "#C0392B" };
+      case "Vendido": return { bg: "var(--warning-light)", color: "#B7950B" };
+      default: return { bg: "var(--info-light)", color: "var(--secondary-dark)" };
+    }
+  };
+
   return (
-    <div style={{ padding: "20px", maxWidth: "1200px", margin: "0 auto" }}>
-      <h2 style={{ color: "#2c3e50" }}>🐄 Registro de Animales</h2>
+    <div className="container">
+      <div className="page-header">
+        <h2 className="page-title">🐄 Registro de Animales</h2>
+      </div>
       
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <button onClick={() => navigate("/history")} style={{ padding: "12px 20px", backgroundColor: "#2196F3", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
-          📋 Ver Historial
+      <div className="d-flex gap-1 mb-3">
+        <button onClick={() => navigate("/dashboard")} className="btn btn-primary btn-nav">
+          📊 Dashboard
         </button>
-        <button onClick={() => navigate("/medications")} style={{ padding: "12px 20px", backgroundColor: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+        <button onClick={() => navigate("/history")} className="btn btn-secondary btn-nav">
+          📋 Historial
+        </button>
+        <button onClick={() => navigate("/medications")} className="btn btn-nav" style={{ background: '#8E44AD', color: 'white' }}>
           💊 Medicamentos
         </button>
-        <button onClick={() => navigate("/agro")} style={{ padding: "12px 20px", backgroundColor: "#8B4513", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+        <button onClick={() => navigate("/agro")} className="btn btn-nav" style={{ background: '#27AE60', color: 'white' }}>
           🌾 Agro
         </button>
       </div>
 
-      <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)", marginBottom: "20px" }}>
-        <h3 style={{ color: "#555" }}>➕ Nuevo Animal</h3>
+      <div className="card">
+        <div className="card-header">
+          <div>
+            <h3 className="card-title">➕ Nuevo Animal</h3>
+            <p className="card-subtitle">Registre un nuevo animal en el sistema</p>
+          </div>
+        </div>
+        
         <form onSubmit={handleSubmit}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-            <div>
-              <label>Especie:</label>
-              <select name="especie" value={form.especie} onChange={handleChange} style={{ width: "100%", padding: "10px" }}>
+          <div style={{ background: 'var(--primary)', color: 'white', padding: '10px 16px', borderRadius: '8px 8px 0 0', marginBottom: '16px', marginTop: '8px' }}>
+            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '600' }}>📋 Información Básica</h4>
+          </div>
+          
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Especie</label>
+              <select name="especie" value={form.especie} onChange={handleChange} className="form-control">
                 <option>Ganado</option>
                 <option>Perro</option>
                 <option>Gato</option>
@@ -100,101 +137,173 @@ function Animals() {
                 <option>Cerdo</option>
               </select>
             </div>
-            <div>
-              <label>Nombre:</label>
-              <input name="nombre" placeholder="Nombre del animal" value={form.nombre} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+            <div className="form-group">
+              <label className="form-label">Nombre</label>
+              <input name="nombre" placeholder="Nombre del animal" value={form.nombre} onChange={handleChange} className="form-control"/>
             </div>
           </div>
           
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-            <div>
-              <label>ID / Chapeta:</label>
-              <input name="id" placeholder="Número de chapeta" value={form.id} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">ID / Chapeta</label>
+              <input name="id" placeholder="Número de chapeta" value={form.id} onChange={handleChange} className="form-control"/>
             </div>
-            <div>
-              <label>Sexo:</label>
-              <select name="sexo" value={form.sexo} onChange={handleChange} style={{ width: "100%", padding: "10px" }}>
-                <option>Hembra</option>
-                <option>Macho</option>
+            <div className="form-group">
+              <label className="form-label">Estado</label>
+              <select name="estado" value={form.estado} onChange={handleChange} className="form-control">
+                <option value="Activo">✅ Activo</option>
+                <option value="Enfermo">🤒 Enfermo</option>
+                <option value="Vendido">💰 Vendido</option>
               </select>
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px", marginBottom: "15px" }}>
-            <div>
-              <label>Fecha de Nacimiento:</label>
-              <input type="date" name="fechaNacimiento" value={form.fechaNacimiento} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+          <div style={{ background: 'var(--accent)', color: 'white', padding: '10px 16px', borderRadius: '8px 8px 0 0', marginBottom: '16px', marginTop: '8px' }}>
+            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '600' }}>⚖️ Datos Físicos</h4>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Sexo</label>
+              <select name="sexo" value={form.sexo} onChange={handleChange} className="form-control">
+                <option value="Hembra">♀️ Hembra</option>
+                <option value="Macho">♂️ Macho</option>
+              </select>
             </div>
-            <div>
-              <label>Peso (kg):</label>
-              <input name="peso" placeholder="Peso en kg" value={form.peso} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+            <div className="form-group">
+              <label className="form-label">Peso (kg)</label>
+              <input name="peso" placeholder="Peso en kg" value={form.peso} onChange={handleChange} className="form-control"/>
             </div>
           </div>
 
-          <div style={{ marginBottom: "15px" }}>
-            <label>Observaciones:</label>
-            <textarea name="observaciones" placeholder="Notas adicionales" value={form.observaciones} onChange={handleChange} style={{ width: "100%", padding: "10px", minHeight: "60px" }}/>
-          </div>
-
-          {/* Sección de Reproducción */}
-          <div style={{ marginBottom: "15px", padding: "15px", backgroundColor: "#f0f8ff", borderRadius: "8px", border: "1px solid #b0d4f1" }}>
-            <h4 style={{ color: "#2c3e50", marginTop: 0 }}>🐮 Reproducción</h4>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
-              <div>
-                <label>Tipo de Reproducción:</label>
-                <select name="tipoReproduccion" value={form.tipoReproduccion} onChange={handleChange} style={{ width: "100%", padding: "10px" }}>
-                  <option value="">Seleccionar...</option>
-                  <option value="Natural">Natural (con Toro)</option>
-                  <option value="Inseminacion">Inseminación Artificial</option>
-                </select>
-              </div>
-              <div>
-                <label>Fecha de Inseminación:</label>
-                <input type="date" name="fechaInseminacion" value={form.fechaInseminacion} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
-              </div>
-            </div>
-            <div style={{ marginTop: "15px" }}>
-              <label>Fecha de Parto:</label>
-              <input type="date" name="fechaParto" value={form.fechaParto} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Fecha de Nacimiento</label>
+              <input type="date" name="fechaNacimiento" value={form.fechaNacimiento} onChange={handleChange} className="form-control"/>
             </div>
           </div>
 
-          <button type="submit" style={{ width: "100%", padding: "14px", backgroundColor: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontSize: "16px" }}>
+          <div style={{ background: 'var(--secondary)', color: 'white', padding: '10px 16px', borderRadius: '8px 8px 0 0', marginBottom: '16px', marginTop: '8px' }}>
+            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '600' }}>🐮 Reproducción</h4>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">Tipo de Reproducción</label>
+              <select name="tipoReproduccion" value={form.tipoReproduccion} onChange={handleChange} className="form-control">
+                <option value="">Seleccionar...</option>
+                <option value="Natural">Natural (con Toro)</option>
+                <option value="Inseminacion">Inseminación Artificial</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">Fecha de Inseminación</label>
+              <input type="date" name="fechaInseminacion" value={form.fechaInseminacion} onChange={handleChange} className="form-control"/>
+            </div>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Fecha de Parto</label>
+            <input type="date" name="fechaParto" value={form.fechaParto} onChange={handleChange} className="form-control"/>
+          </div>
+
+          <div style={{ background: '#6C757D', color: 'white', padding: '10px 16px', borderRadius: '8px 8px 0 0', marginBottom: '16px', marginTop: '8px' }}>
+            <h4 style={{ margin: 0, fontSize: '14px', fontWeight: '600' }}>📝 Observaciones</h4>
+          </div>
+
+          <div className="form-group">
+            <textarea name="observaciones" placeholder="Notas adicionales sobre el animal" value={form.observaciones} onChange={handleChange} className="form-control"></textarea>
+          </div>
+
+          <button type="submit" className="btn btn-success" style={{ width: '100%', padding: '14px', fontSize: '15px' }}>
             💾 Guardar Animal
           </button>
         </form>
       </div>
 
-      <div style={{ backgroundColor: "white", padding: "20px", borderRadius: "8px", boxShadow: "0 2px 4px rgba(0,0,0,0.1)" }}>
-        <h3 style={{ color: "#555" }}>📝 Animales Registrados ({animals.length})</h3>
-        {animals.length === 0 ? (
-          <p>No hay animales registrados</p>
+      <div className="card">
+        <div className="card-header">
+          <h3 className="card-title">📝 Animales Registrados ({filteredAnimals.length})</h3>
+        </div>
+
+        <div className="filter-bar">
+          <span className="filter-label">🔍</span>
+          <input 
+            type="text" 
+            placeholder="Buscar por nombre o ID..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="form-control"
+            style={{ flex: 1, maxWidth: '300px' }}
+          />
+          <span className="filter-label" style={{ marginLeft: '16px' }}>Filtrar:</span>
+          <select 
+            value={filter} 
+            onChange={(e) => setFilter(e.target.value)}
+            className="filter-select"
+          >
+            <option value="todos">Todos</option>
+            <option value="Activo">Activo</option>
+            <option value="Enfermo">Enfermo</option>
+            <option value="Vendido">Vendido</option>
+          </select>
+        </div>
+        
+        {filteredAnimals.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">🐄</div>
+            <p className="empty-text">
+              {searchTerm || filter !== "todos" ? "No hay animales que coincidan con los filtros" : "No hay animales registrados"}
+            </p>
+          </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "15px" }}>
-            {animals.map((a, i) => (
-              <div key={i} style={{ padding: "15px", backgroundColor: "#f9f9f9", borderRadius: "8px", border: "1px solid #eee" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
-                  <strong>{a.nombre}</strong>
-                  <span style={{ backgroundColor: "#4CAF50", color: "white", padding: "2px 8px", borderRadius: "10px", fontSize: "12px" }}>{a.especie}</span>
-                </div>
-                <p>📛 ID: {a.id}</p>
-                <p>♂️ Sexo: {a.sexo}</p>
-                <p>📅 Nac: {a.fechaNacimiento || "No registrada"}</p>
-                <p>⚖️ Peso: {a.peso ? a.peso + " kg" : "No registrado"}</p>
-                {/* Info de reproducción */}
-                {(a.tipoReproduccion || a.fechaInseminacion || a.fechaParto) && (
-                  <div style={{ marginTop: "10px", padding: "8px", backgroundColor: "#e8f5e9", borderRadius: "4px", fontSize: "12px" }}>
-                    <strong style={{ color: "#2e7d32" }}>🐮 Reproducción:</strong>
-                    <p style={{ margin: "4px 0" }}>Tipo: {a.tipoReproduccion || "No registrado"}</p>
-                    <p style={{ margin: "4px 0" }}>Inseminación: {a.fechaInseminacion || "No registrada"}</p>
-                    <p style={{ margin: "4px 0" }}>Parto: {a.fechaParto || "No registrado"}</p>
+          <div className="cards-grid">
+            {filteredAnimals.map((a, i) => {
+              const estadoStyle = getEstadoBadge(a.estado || "Activo");
+              return (
+                <div key={i} className="card-item">
+                  <div className="card-item-header">
+                    <span className="card-item-title">{a.nombre || "Sin nombre"}</span>
+                    <span className="badge badge-primary">{a.especie}</span>
                   </div>
-                )}
-                <button onClick={() => deleteAnimal(i)} style={{ width: "100%", padding: "8px", backgroundColor: "#f44336", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", marginTop: "10px" }}>
-                  🗑️ Eliminar
-                </button>
-              </div>
-            ))}
+                  <div className="card-item-body">
+                    <p>📛 ID: {a.id || "—"}</p>
+                    <p>♂️ Sexo: {a.sexo}</p>
+                    <p>⚖️ Peso: {a.peso ? a.peso + " kg" : "—"}</p>
+                    <p>📅 Nac: {a.fechaNacimiento || "—"}</p>
+                    <p style={{ marginTop: '8px' }}>
+                      <span style={{
+                        padding: '4px 10px',
+                        borderRadius: '12px',
+                        fontSize: '11px',
+                        fontWeight: '600',
+                        background: estadoStyle.bg,
+                        color: estadoStyle.color
+                      }}>
+                        {a.estado || 'Activo'}
+                      </span>
+                    </p>
+                    {(a.tipoReproduccion || a.fechaInseminacion || a.fechaParto) && (
+                      <div style={{ marginTop: '10px', padding: '8px', background: 'var(--info-light)', borderRadius: '4px', fontSize: '12px' }}>
+                        <strong style={{ color: 'var(--secondary-dark)' }}>🐮 Reproducción:</strong>
+                        <p style={{ margin: '4px 0' }}>Tipo: {a.tipoReproduccion || "—"}</p>
+                        <p style={{ margin: '4px 0' }}>Inseminación: {a.fechaInseminacion || "—"}</p>
+                        <p style={{ margin: '4px 0' }}>Parto: {a.fechaParto || "—"}</p>
+                      </div>
+                    )}
+                    {a.observaciones && (
+                      <p style={{ marginTop: '8px', fontSize: '12px', color: 'var(--text-secondary)' }}>
+                        📝 {a.observaciones}
+                      </p>
+                    )}
+                  </div>
+                  <div className="card-item-footer">
+                    <button onClick={() => deleteAnimal(animals.indexOf(a))} className="btn btn-danger btn-sm" style={{ width: '100%' }}>
+                      🗑️ Eliminar
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
