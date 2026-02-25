@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../hooks/useAuth";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [animals, setAnimals] = useState([]);
   const [medications, setMedications] = useState([]);
   const [fumigaciones, setFumigaciones] = useState([]);
@@ -20,10 +22,8 @@ function Dashboard() {
     setTrabajadores(storedTrabajadores);
   }, []);
 
-  // Get recent animals (last 5)
   const recentAnimals = animals.slice(-5).reverse();
   
-  // Calculate stats
   const activeAnimals = animals.filter(a => a.estado !== "Vendido").length;
   const sickAnimals = animals.filter(a => a.estado === "Enfermo").length;
   const hembraCount = animals.filter(a => a.sexo === "Hembra").length;
@@ -81,8 +81,12 @@ function Dashboard() {
     }
   ];
 
-  const quickActions = [
+  const quickActions = isAdmin() ? [
     { label: "Agregar Animal", icon: "➕", path: "/animals", color: "var(--primary)" },
+    { label: "Medicamentos", icon: "💊", path: "/medications", color: "#8E44AD" },
+    { label: "Agro", icon: "🌾", path: "/agro", color: "var(--accent)" },
+    { label: "Historial", icon: "📋", path: "/history", color: "var(--secondary)" }
+  ] : [
     { label: "Medicamentos", icon: "💊", path: "/medications", color: "#8E44AD" },
     { label: "Agro", icon: "🌾", path: "/agro", color: "var(--accent)" },
     { label: "Historial", icon: "📋", path: "/history", color: "var(--secondary)" }
@@ -179,21 +183,23 @@ function Dashboard() {
           <div className="empty-state">
             <div className="empty-icon">🐄</div>
             <p className="empty-text">No hay animales registrados</p>
-            <button 
-              onClick={() => navigate("/animals")}
-              style={{
-                marginTop: '12px',
-                padding: '10px 20px',
-                background: 'var(--primary)',
-                color: 'white',
-                border: 'none',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontWeight: '500'
-              }}
-            >
-              ➕ Agregar Primer Animal
-            </button>
+            {isAdmin() && (
+              <button 
+                onClick={() => navigate("/animals")}
+                style={{
+                  marginTop: '12px',
+                  padding: '10px 20px',
+                  background: 'var(--primary)',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontWeight: '500'
+                }}
+              >
+                ➕ Agregar Primer Animal
+              </button>
+            )}
           </div>
         ) : (
           <div className="table-container">

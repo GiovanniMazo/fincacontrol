@@ -2,15 +2,16 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ModalConfirm from "../components/ModalConfirm";
 import { useToastContext } from "../App";
+import useAuth from "../hooks/useAuth";
 
 function Agro() {
   const navigate = useNavigate();
   const { addToast } = useToastContext();
+  const { isAdmin } = useAuth();
   const [activeTab, setActiveTab] = useState("fumigacion");
   
   const [deleteModal, setDeleteModal] = useState({ show: false, type: "", index: null });
   
-  // Estado para Fumigación
   const [fumigaciones, setFumigaciones] = useState([]);
   const [formFumigacion, setFormFumigacion] = useState({
     producto: "",
@@ -50,12 +51,11 @@ function Agro() {
     setTrabajadores(storedTrabajadores);
   }, []);
 
-  // Handlers para Fumigación
   function handleChangeFumigacion(e) {
     setFormFumigacion({ ...formFumigacion, [e.target.name]: e.target.value });
   }
 
-function handleSubmitFumigacion(e) {
+  function handleSubmitFumigacion(e) {
     e.preventDefault();
     if (!formFumigacion.producto || !formFumigacion.fecha) {
       addToast("Por favor complete el producto y la fecha", "error");
@@ -72,7 +72,7 @@ function handleSubmitFumigacion(e) {
     setDeleteModal({ show: true, type: "fumigacion", index: index });
   }
 
-function confirmDeleteFumigacion() {
+  function confirmDeleteFumigacion() {
     const updated = fumigaciones.filter((_, i) => i !== deleteModal.index);
     setFumigaciones(updated);
     localStorage.setItem("fumigaciones", JSON.stringify(updated));
@@ -80,12 +80,11 @@ function confirmDeleteFumigacion() {
     addToast("Fumigación eliminada correctamente", "success");
   }
 
-  // Handlers para Abonos
   function handleChangeAbono(e) {
     setFormAbono({ ...formAbono, [e.target.name]: e.target.value });
   }
 
-function handleSubmitAbono(e) {
+  function handleSubmitAbono(e) {
     e.preventDefault();
     if (!formAbono.tipo || !formAbono.cantidad) {
       addToast("Por favor complete el tipo y cantidad", "error");
@@ -109,12 +108,11 @@ function handleSubmitAbono(e) {
     setDeleteModal({ show: false, type: "", index: null });
   }
 
-  // Handlers para Trabajadores
   function handleChangeTrabajador(e) {
     setFormTrabajador({ ...formTrabajador, [e.target.name]: e.target.value });
   }
 
-function handleSubmitTrabajador(e) {
+  function handleSubmitTrabajador(e) {
     e.preventDefault();
     if (!formTrabajador.nombre || !formTrabajador.cargo) {
       addToast("Por favor complete el nombre y cargo", "error");
@@ -131,7 +129,7 @@ function handleSubmitTrabajador(e) {
     setDeleteModal({ show: true, type: "trabajador", index: index });
   }
 
-function confirmDeleteTrabajador() {
+  function confirmDeleteTrabajador() {
     const updated = trabajadores.filter((_, i) => i !== deleteModal.index);
     setTrabajadores(updated);
     localStorage.setItem("trabajadores", JSON.stringify(updated));
@@ -198,6 +196,8 @@ function confirmDeleteTrabajador() {
       {/* Sección Fumigación */}
       {activeTab === "fumigacion" && (
         <div className="tab-content">
+          {isAdmin() && (
+          <>
           <div className="card-header">
             <h3 className="card-title" style={{ color: 'var(--danger)' }}>🔥 Registro de Fumigación</h3>
           </div>
@@ -227,6 +227,8 @@ function confirmDeleteTrabajador() {
               💾 Guardar Fumigación
             </button>
           </form>
+          </>
+          )}
 
           <h4 className="card-title mt-3">📋 Historial de Fumigaciones ({fumigaciones.length})</h4>
           {fumigaciones.length === 0 ? (
@@ -246,11 +248,13 @@ function confirmDeleteTrabajador() {
                     <p>🌱 Área: {f.areaTratada || "No registrada"} has</p>
                     <p>📝 Obs: {f.observaciones || "Sin observaciones"}</p>
                   </div>
+                  {isAdmin() && (
                   <div className="card-item-footer">
                     <button onClick={() => deleteFumigacion(i)} className="btn btn-danger btn-sm" style={{ width: '100%' }}>
                       🗑️ Eliminar
                     </button>
                   </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -261,6 +265,8 @@ function confirmDeleteTrabajador() {
       {/* Sección Abonos */}
       {activeTab === "abonos" && (
         <div className="tab-content">
+          {isAdmin() && (
+          <>
           <div className="card-header">
             <h3 className="card-title" style={{ color: 'var(--accent)' }}>💩 Registro de Abonos</h3>
           </div>
@@ -308,6 +314,8 @@ function confirmDeleteTrabajador() {
               💾 Guardar Abono
             </button>
           </form>
+          </>
+          )}
 
           <h4 className="card-title mt-3">📋 Historial de Abonos ({abonos.length})</h4>
           {abonos.length === 0 ? (
@@ -328,11 +336,13 @@ function confirmDeleteTrabajador() {
                     <p>🌱 Área: {a.area || "No registrada"} has</p>
                     <p>📝 Obs: {a.observaciones || "Sin observaciones"}</p>
                   </div>
+                  {isAdmin() && (
                   <div className="card-item-footer">
                     <button onClick={() => deleteAbono(i)} className="btn btn-sm" style={{ width: '100%', background: 'var(--accent-dark)', color: 'white' }}>
                       🗑️ Eliminar
                     </button>
                   </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -343,6 +353,8 @@ function confirmDeleteTrabajador() {
       {/* Sección Trabajadores */}
       {activeTab === "trabajadores" && (
         <div className="tab-content">
+          {isAdmin() && (
+          <>
           <div className="card-header">
             <h3 className="card-title" style={{ color: 'var(--secondary)' }}>👷 Registro de Trabajadores</h3>
           </div>
@@ -390,6 +402,8 @@ function confirmDeleteTrabajador() {
               💾 Guardar Trabajador
             </button>
           </form>
+          </>
+          )}
 
           <h4 className="card-title mt-3">📋 Lista de Trabajadores ({trabajadores.length})</h4>
           {trabajadores.length === 0 ? (
@@ -411,11 +425,13 @@ function confirmDeleteTrabajador() {
                     <p>📱 Tel: {t.telefono || "No registrado"}</p>
                     <p>📝 Obs: {t.observaciones || "Sin observaciones"}</p>
                   </div>
+                  {isAdmin() && (
                   <div className="card-item-footer">
                     <button onClick={() => deleteTrabajador(i)} className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
                       🗑️ Eliminar
                     </button>
                   </div>
+                  )}
                 </div>
               ))}
             </div>

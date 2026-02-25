@@ -7,8 +7,8 @@ import Medications from "./pages/Medications";
 import Agro from "./pages/Agro";
 import Dashboard from "./pages/Dashboard";
 import { ToastContainer, useToast } from "./components/Toast";
+import useAuth from "./hooks/useAuth";
 
-// Create toast context
 const ToastContext = createContext();
 
 export function useToastContext() {
@@ -16,15 +16,16 @@ export function useToastContext() {
 }
 
 function Navbar() {
-  const user = JSON.parse(localStorage.getItem("user"));
+  const { user, isAdmin, logout } = useAuth();
   const location = useLocation();
   
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    logout();
     window.location.href = "/login";
   };
 
   const isActive = (path) => location.pathname === path;
+  const showAllLinks = isAdmin();
 
   return (
     <nav className="nav-bar">
@@ -38,18 +39,24 @@ function Navbar() {
           <Link to="/dashboard" className={`nav-link ${isActive('/dashboard') ? 'active' : ''}`}>
             📊 <span>Dashboard</span>
           </Link>
-          <Link to="/animals" className={`nav-link ${isActive('/animals') ? 'active' : ''}`}>
-            🐄 <span>Animales</span>
-          </Link>
-          <Link to="/agro" className={`nav-link ${isActive('/agro') ? 'active' : ''}`}>
-            🌾 <span>Agro</span>
-          </Link>
-          <Link to="/history" className={`nav-link ${isActive('/history') ? 'active' : ''}`}>
-            📋 <span>Historial</span>
-          </Link>
-          <Link to="/medications" className={`nav-link ${isActive('/medications') ? 'active' : ''}`}>
-            💊 <span>Medicamentos</span>
-          </Link>
+          
+          {showAllLinks && (
+            <>
+              <Link to="/animals" className={`nav-link ${isActive('/animals') ? 'active' : ''}`}>
+                🐄 <span>Animales</span>
+              </Link>
+              <Link to="/agro" className={`nav-link ${isActive('/agro') ? 'active' : ''}`}>
+                🌾 <span>Agro</span>
+              </Link>
+              <Link to="/medications" className={`nav-link ${isActive('/medications') ? 'active' : ''}`}>
+                💊 <span>Medicamentos</span>
+              </Link>
+              <Link to="/history" className={`nav-link ${isActive('/history') ? 'active' : ''}`}>
+                📋 <span>Historial</span>
+              </Link>
+            </>
+          )}
+          
           <button onClick={handleLogout} className="btn btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: 'white', border: 'none', marginLeft: '8px' }}>
             🚪 <span>Salir</span>
           </button>
@@ -62,7 +69,27 @@ function Navbar() {
 function Footer() {
   return (
     <footer className="footer">
-      <p>© 2024 <strong>GIO</strong> - FincaControl. Todos los derechos reservados.</p>
+      <div className="footer-content">
+        <div className="footer-section">
+          <h4 className="footer-title">GIO - FincaControl</h4>
+          <p className="footer-text">Gestión Integral de Operaciones Ganaderas</p>
+        </div>
+        <div className="footer-section">
+          <h4 className="footer-title">Contacto</h4>
+          <p className="footer-text">
+            <span className="footer-icon">📞</span> Tel: 3249184892
+          </p>
+          <p className="footer-text">
+            <span className="footer-icon">✉️</span> Email: henrrymazo31@gmail.com
+          </p>
+          <p className="footer-text">
+            <span className="footer-icon">📍</span> Santa Rosa de Osos
+          </p>
+        </div>
+        <div className="footer-section">
+          <p className="footer-copyright">© 2024 <strong>GIO</strong> - FincaControl. Todos los derechos reservados.</p>
+        </div>
+      </div>
     </footer>
   );
 }

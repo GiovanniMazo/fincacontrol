@@ -9,6 +9,7 @@ function History() {
     setAnimals(storedAnimals);
   }, []);
 
+  // Calcular edad del animal
   const getAnimalStatus = (fechaNacimiento) => {
     if (!fechaNacimiento) return { edad: "Desconocido", estado: "Recien Criado" };
     
@@ -35,6 +36,7 @@ function History() {
         return estado === filter;
       });
 
+  // Color según estado
   const getBadgeColor = (estado) => {
     switch(estado) {
       case "Recien Criado": return "var(--success)";

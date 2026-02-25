@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import ModalConfirm from "../components/ModalConfirm";
 import { useToastContext } from "../App";
+import useAuth from "../hooks/useAuth";
 
 function Medications() {
   const { addToast } = useToastContext();
+  const { isAdmin } = useAuth();
   const [medications, setMedications] = useState([]);
   const [form, setForm] = useState({
     disease: "",
@@ -18,6 +20,7 @@ function Medications() {
     setMedications(stored);
   }, []);
 
+  // Lista de enfermedades comunes en ganado
   const diseases = [
     { name: "Fiebre Aftosa", treatment: "Antibióticos y antiinflamatorios", vaccine: "Vacuna Aftosa" },
     { name: "Mastitis", treatment: "Antibióticos intramamarios", vaccine: "Prevención higiene" },
@@ -109,6 +112,7 @@ function confirmDelete() {
         </div>
       </div>
 
+      {isAdmin() && (
       <div className="card">
         <div className="card-header">
           <div>
@@ -174,6 +178,7 @@ function confirmDelete() {
           </div>
         </form>
       </div>
+      )}
 
       <div className="card">
         <div className="card-header">
@@ -204,12 +209,16 @@ function confirmDelete() {
                     <td>{med.dosage}</td>
                     <td>
                       <div className="d-flex gap-1">
-                        <button onClick={() => editMedication(index)} className="btn btn-secondary btn-sm">
-                          ✏️ Editar
-                        </button>
-                        <button onClick={() => deleteMedication(index)} className="btn btn-danger btn-sm">
-                          🗑️
-                        </button>
+                        {isAdmin() && (
+                          <>
+                            <button onClick={() => editMedication(index)} className="btn btn-secondary btn-sm">
+                              ✏️ Editar
+                            </button>
+                            <button onClick={() => deleteMedication(index)} className="btn btn-danger btn-sm">
+                              🗑️
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

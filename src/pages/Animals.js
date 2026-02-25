@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ModalConfirm from "../components/ModalConfirm";
 import { useToastContext } from "../App";
+import useAuth from "../hooks/useAuth";
 
 function Animals() {
   const navigate = useNavigate();
   const { addToast } = useToastContext();
+  const { isAdmin } = useAuth();
   const [animals, setAnimals] = useState([]);
   const [deleteIndex, setDeleteIndex] = useState(null);
   const [filter, setFilter] = useState("todos");
@@ -29,6 +31,7 @@ function Animals() {
     setAnimals(stored);
   }, []);
 
+  // Guardar nuevo animal
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
@@ -58,6 +61,7 @@ function Animals() {
     addToast("Animal registrado correctamente", "success");
   }
 
+  // Eliminar animal
   function deleteAnimal(index) {
     setDeleteIndex(index);
   }
@@ -112,6 +116,7 @@ function Animals() {
         </button>
       </div>
 
+      {isAdmin() && (
       <div className="card">
         <div className="card-header">
           <div>
@@ -219,6 +224,7 @@ function Animals() {
           </button>
         </form>
       </div>
+      )}
 
       <div className="card">
         <div className="card-header">
@@ -297,9 +303,11 @@ function Animals() {
                     )}
                   </div>
                   <div className="card-item-footer">
-                    <button onClick={() => deleteAnimal(animals.indexOf(a))} className="btn btn-danger btn-sm" style={{ width: '100%' }}>
-                      🗑️ Eliminar
-                    </button>
+                    {isAdmin() && (
+                      <button onClick={() => deleteAnimal(animals.indexOf(a))} className="btn btn-danger btn-sm" style={{ width: '100%' }}>
+                        🗑️ Eliminar
+                      </button>
+                    )}
                   </div>
                 </div>
               );

@@ -8,6 +8,7 @@ function Toast({ message, type = "success", onClose, duration = 3000 }) {
     return () => clearTimeout(timer);
   }, [onClose, duration]);
 
+  // Iconos según el tipo de mensaje
   const getIcon = () => {
     switch (type) {
       case "success": return "✅";
@@ -18,6 +19,7 @@ function Toast({ message, type = "success", onClose, duration = 3000 }) {
     }
   };
 
+  // Estilos según el tipo de mensaje
   const getStyles = () => {
     switch (type) {
       case "success": return { bg: "var(--success-light)", border: "var(--success)", text: "var(--success-dark, #1E8449)" };
@@ -80,7 +82,7 @@ function Toast({ message, type = "success", onClose, duration = 3000 }) {
   );
 }
 
-// Toast container to manage multiple toasts
+// Contenedor de toasts para manejar múltiples mensajes
 function ToastContainer({ toasts, removeToast }) {
   return (
     <div style={{ position: "fixed", top: "20px", right: "20px", zIndex: 9999 }}>
@@ -96,7 +98,7 @@ function ToastContainer({ toasts, removeToast }) {
   );
 }
 
-// Custom hook for managing toasts
+// Hook personalizado para manejar toasts
 export function useToast() {
   const [toasts, setToasts] = useState([]);
 
