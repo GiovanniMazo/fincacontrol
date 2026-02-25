@@ -11,7 +11,11 @@ function Animals() {
     sexo: "Hembra",
     fechaNacimiento: "",
     peso: "",
-    observaciones: ""
+    observaciones: "",
+    // Campos de reproducción
+    tipoReproduccion: "",
+    fechaInseminacion: "",
+    fechaParto: ""
   });
 
   useEffect(() => {
@@ -39,7 +43,11 @@ function Animals() {
       sexo: "Hembra",
       fechaNacimiento: "",
       peso: "",
-      observaciones: ""
+      observaciones: "",
+      // Campos de reproducción
+      tipoReproduccion: "",
+      fechaInseminacion: "",
+      fechaParto: ""
     });
     alert("Animal registrado exitosamente!");
   }
@@ -62,6 +70,9 @@ function Animals() {
         </button>
         <button onClick={() => navigate("/medications")} style={{ padding: "12px 20px", backgroundColor: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
           💊 Medicamentos
+        </button>
+        <button onClick={() => navigate("/agro")} style={{ padding: "12px 20px", backgroundColor: "#8B4513", color: "white", border: "none", borderRadius: "5px", cursor: "pointer" }}>
+          🌾 Agro
         </button>
       </div>
 
@@ -116,6 +127,29 @@ function Animals() {
             <textarea name="observaciones" placeholder="Notas adicionales" value={form.observaciones} onChange={handleChange} style={{ width: "100%", padding: "10px", minHeight: "60px" }}/>
           </div>
 
+          {/* Sección de Reproducción */}
+          <div style={{ marginBottom: "15px", padding: "15px", backgroundColor: "#f0f8ff", borderRadius: "8px", border: "1px solid #b0d4f1" }}>
+            <h4 style={{ color: "#2c3e50", marginTop: 0 }}>🐮 Reproducción</h4>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "15px" }}>
+              <div>
+                <label>Tipo de Reproducción:</label>
+                <select name="tipoReproduccion" value={form.tipoReproduccion} onChange={handleChange} style={{ width: "100%", padding: "10px" }}>
+                  <option value="">Seleccionar...</option>
+                  <option value="Natural">Natural (con Toro)</option>
+                  <option value="Inseminacion">Inseminación Artificial</option>
+                </select>
+              </div>
+              <div>
+                <label>Fecha de Inseminación:</label>
+                <input type="date" name="fechaInseminacion" value={form.fechaInseminacion} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+              </div>
+            </div>
+            <div style={{ marginTop: "15px" }}>
+              <label>Fecha de Parto:</label>
+              <input type="date" name="fechaParto" value={form.fechaParto} onChange={handleChange} style={{ width: "100%", padding: "10px" }}/>
+            </div>
+          </div>
+
           <button type="submit" style={{ width: "100%", padding: "14px", backgroundColor: "#4CAF50", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontSize: "16px" }}>
             💾 Guardar Animal
           </button>
@@ -138,6 +172,15 @@ function Animals() {
                 <p>♂️ Sexo: {a.sexo}</p>
                 <p>📅 Nac: {a.fechaNacimiento || "No registrada"}</p>
                 <p>⚖️ Peso: {a.peso ? a.peso + " kg" : "No registrado"}</p>
+                {/* Info de reproducción */}
+                {(a.tipoReproduccion || a.fechaInseminacion || a.fechaParto) && (
+                  <div style={{ marginTop: "10px", padding: "8px", backgroundColor: "#e8f5e9", borderRadius: "4px", fontSize: "12px" }}>
+                    <strong style={{ color: "#2e7d32" }}>🐮 Reproducción:</strong>
+                    <p style={{ margin: "4px 0" }}>Tipo: {a.tipoReproduccion || "No registrado"}</p>
+                    <p style={{ margin: "4px 0" }}>Inseminación: {a.fechaInseminacion || "No registrada"}</p>
+                    <p style={{ margin: "4px 0" }}>Parto: {a.fechaParto || "No registrado"}</p>
+                  </div>
+                )}
                 <button onClick={() => deleteAnimal(i)} style={{ width: "100%", padding: "8px", backgroundColor: "#f44336", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", marginTop: "10px" }}>
                   🗑️ Eliminar
                 </button>

@@ -3,6 +3,7 @@ import Login from "./pages/Login";
 import Animals from "./pages/Animals";
 import History from "./pages/History";
 import Medications from "./pages/Medications";
+import Agro from "./pages/Agro";
 
 function Navbar() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -22,6 +23,7 @@ function Navbar() {
       {user && (
         <div style={styles.navLinks}>
           <a href="/animals" style={styles.navLink}>🐄 Animales</a>
+          <a href="/agro" style={styles.navLink}>🌾 Agro</a>
           <a href="/history" style={styles.navLink}>📋 Historial</a>
           <a href="/medications" style={styles.navLink}>💊 Medicamentos</a>
           <button onClick={handleLogout} style={styles.logoutBtn}>🚪 Salir</button>
@@ -51,6 +53,7 @@ function App() {
             <Route path="/animals" element={<Animals />} />
             <Route path="/history" element={<History />} />
             <Route path="/medications" element={<Medications />} />
+            <Route path="/agro" element={<Agro />} />
             <Route path="/" element={<Navigate to="/login" replace />} />
           </Routes>
         </div>

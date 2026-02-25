@@ -1,29 +1,24 @@
-# Plan de Mejoras - FincaControl
+# TODO - FincaControl Updates
 
-## Tareas a completar:
+## Tareas pendientes:
 
-### 1. Crear página de Login (Inicio de Sesión)
-- [ ] Crear `src/pages/Login.js` - Página de inicio de sesión
-- [ ] Implementar selección de rol: Administrador / Usuario
+- [ ] 1. Modificar src/pages/Animals.js - Agregar campos de reproducción
+- [ ] 2. Crear src/pages/Agro.js - Nueva página de gestión agro
+- [ ] 3. Modificar src/App.js - Agregar ruta y navbar para Agro
 
-### 2. Crear página de Historial de Animales
-- [ ] Crear `src/pages/History.js`
-- [ ] Mostrar tabla con: ID, Nombre, Fecha de nacimiento, Estado (Recien Criado/Avanzado)
+## Detalles:
 
-### 3. Crear página de Medicamentos/Enfermedades
-- [ ] Crear `src/pages/Medications.js`
-- [ ] Migrar la funcionalidad de Vanilla JS a React
-- [ ] Mostrar enfermedades y4. Modificar página de Animals (Registro tratamientos
+### 1. Animals.js - Campos de reproducción a agregar:
+- fechaParto (fecha de parto)
+- fechaInseminacion (fecha de inseminación artificial)  
+- tipoReproduccion (Natural/con toro, Inseminación artificial)
 
-### )
-- [ ] Agregar más campos de información
-- [ ] Agregar botón para ver historial
-- [ ] Agregar botón para medicamentos
+### 2. Agro.js - Secciones a crear:
+- Fumigación: producto, fecha, área tratada
+- Abonos: tipo, cantidad, fecha aplicación
+- Trabajadores: nombre, cargo, salario, fecha ingreso
 
-### 5. Actualizar Router
-- [ ] Modificar `src/App.js` para incluir todas las rutas
-- [ ] Ruta principal: `/login`
-- [ ] Rutas protegidas: `/animals`, `/history`, `/medications`
-
-### 6. Estilos
-- [ ] Mejorar el CSS de la aplicación
+### 3. App.js - Actualizaciones:
+- Importar Agro component
+- Agregar ruta /agro
+- Agregar link en Navbar
